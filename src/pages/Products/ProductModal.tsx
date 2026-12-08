@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Modal, Form, Input, InputNumber, Select } from 'antd';
 import type { Product, ProductFormData } from '../../types/product';
 
@@ -15,6 +16,23 @@ function ProductModal({
   onSubmit,
 }: Props) {
   const [form] = Form.useForm<ProductFormData>();
+
+  useEffect(() => {
+    if (!open) return;
+
+    if (currentProduct) {
+      form.setFieldsValue({
+        name: currentProduct.name,
+        price: currentProduct.price,
+        stock: currentProduct.stock,
+        category: currentProduct.category,
+        status: currentProduct.status,
+        description: currentProduct.description,
+      });
+    } else {
+      form.resetFields();
+    }
+  }, [open, currentProduct, form]);
 
   const handleOk = async () => {
     const values = await form.validateFields();

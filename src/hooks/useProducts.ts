@@ -1,53 +1,27 @@
-import { useEffect, useState } from 'react';
-import { mockProducts } from '../utils/mockProducts';
+import { useCrud } from './useCrud';
 import type { Product, ProductFormData } from '../types/product';
-
-const STORAGE_KEY = 'product-list';
-
-function getInitialProducts(): Product[] {
-  const data = localStorage.getItem(STORAGE_KEY);
-
-  return data ? JSON.parse(data) : mockProducts;
-}
+import { mockProducts } from '../utils/mockProducts';
 
 export function useProducts() {
-  const [products, setProducts] = useState<Product[]>(getInitialProducts);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-  }, [products]);
-
-  // 新增
-  const addProduct = (data: ProductFormData) => {
-    const newProduct: Product = {
+  const {
+    items,
+    add,
+    update,
+    remove,
+  } = useCrud<Product, ProductFormData>(
+    mockProducts,
+    'react-admin-products',
+    (data) => ({
       ...data,
       id: Date.now(),
-      createTime: new Date().toISOString().slice(0, 10),
-    };
-
-    setProducts((prev) => [...prev, newProduct]);
-  };
-
-  // 编辑
-  const updateProduct = (id: number, data: ProductFormData) => {
-    setProducts((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, ...data } : item,
-      ),
-    );
-  };
-
-  // 删除
-  const deleteProduct = (id: number) => {
-    setProducts((prev) =>
-      prev.filter((item) => item.id !== id),
-    );
-  };
+      createTime: new Date().toLocaleString(),
+    })
+  );
 
   return {
-    products,
-    addProduct,
-    updateProduct,
-    deleteProduct,
+    products: items,
+    addProduct: add,
+    updateProduct: update,
+    deleteProduct: remove,
   };
 }
